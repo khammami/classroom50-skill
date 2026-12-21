@@ -1,0 +1,30 @@
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.code-workspace
+
+# Python (for classroom50/scripts/*.py)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Archives & local scratch
+*.zip
+*.tar.gz
+.tmp/
+
+# Secrets / local env overrides (keep .env.example if used)
+.env
+.env.*
+!.env.example

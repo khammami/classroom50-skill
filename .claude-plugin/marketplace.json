@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "classroom50-skills",
+  "description": "Agent skills and reference documentation for Classroom 50, the GitHub-based classroom with autograding.",
+  "owner": {
+    "name": "Khalil Hammami",
+    "url": "https://www.khammami.tn/"
+  },
+  "plugins": [
+    {
+      "name": "classroom50",
+      "description": "Classroom 50 guidance for teachers and students: gh teacher, gh student, web app, autograding tests, templates, troubleshooting, with a live wiki freshness check.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./classroom50"
+      ],
+      "keywords": [
+        "classroom50",
+        "github-classroom",
+        "autograding",
+        "education"
+      ]
+    }
+  ]
+}

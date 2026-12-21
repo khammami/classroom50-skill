@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Greets the user by name",
+    "type": "io",
+    "run": "python3 hello.py",
+    "input": "Ada\n",
+    "expected": "Hello, Ada!",
+    "comparison": "included",
+    "timeout": 10,
+    "points": 4
+  },
+  {
+    "name": "Prints the total exactly",
+    "type": "io",
+    "run": "python3 cart.py",
+    "input": "2\n3.50\n1.25\n",
+    "expected": "Total: 4.75\n",
+    "comparison": "exact",
+    "points": 4,
+    "failure-details": "actual-only"
+  },
+  {
+    "name": "Program compiles",
+    "type": "run",
+    "run": "python3 -m py_compile cart.py",
+    "exit-code": 0,
+    "points": 2
+  }
+]
