@@ -38,7 +38,7 @@ reaches every existing student repository on the next submission (the Pages CDN 
 
 ## Declarative tests (no grading code to write)
 
-Three types: `io` (stdout of `run` matches `expected` per `comparison`), `run` (exit code of `run`
+Three types: `io` (stdout of `run` matches `expected` per `comparison`; stderr is not compared), `run` (exit code of `run`
 equals `exit-code`, default 0), `python` (pytest; points split across cases; the runner installs
 `pytest` and `pytest-json-report` itself).
 
@@ -76,7 +76,8 @@ At most 100 tests per assignment. Large fixtures go in files, not inline.
 - **Never commit a `tests.json` into `CLASSROOM/autograders/ASSIGNMENT/`.** If the assignment has tests,
   publishing overwrites it with a warning. If not, the runner fails every submission with
   `tests.json is a bare test array` or `tests.json is not a JSON object`. `Autograding-Basics#where-tests-live`
-- `scripts/lint_tests.py FILE` checks either shape against the official schema rules.
+- `scripts/lint_tests.py FILE` checks either shape and gives the CLI's verdict. The CLI rejects a file saved with a
+  byte order mark or as UTF-16, which Windows PowerShell 5 produces by default.
 
 ### Teacher-only files and `CLASSROOM50_BUNDLE_DIR`
 
@@ -106,6 +107,28 @@ At most 100 tests per assignment. Large fixtures go in files, not inline.
   `run` and `python` tests merge stdout and stderr in arrival order.
 - The grade job stops after **15 minutes** in total (setup, installs, tests, publishing). Per-command timeouts do
   not extend it.
+
+## Try tests on your own machine
+
+Not on the wiki: the main repository ships an offline grader that runs a tests file through the production
+runner code (`examples/declarative-tests/grade-local.py`). No GitHub account is needed.
+
+```sh
+git clone --depth 1 --branch cli-v1.60.1 https://github.com/foundation50/classroom50
+python3 classroom50/examples/declarative-tests/grade-local.py tests.json FIXTURES_DIR CHECKOUT_DIR
+```
+
+- `tests.json` must be the envelope (`{"schema": "classroom50/tests/v1", "tests": [...]}`); wrap a bare array first.
+  Lint it too: the runner checks less than the CLI.
+- `FIXTURES_DIR` stands in for `$CLASSROOM50_BUNDLE_DIR` (an empty directory if there are none). `CHECKOUT_DIR` is the
+  student repository; `result.json` and `release-body.md` are written into it, so use a copy.
+- It prints the report, then `status=` and `score=`. Exit 0 means it graded, whatever the score; exit 1 means it
+  could not (bad arguments or a rejected tests file).
+- It **runs the test commands, and so the code in the checkout, on your computer with your rights**. Use your own
+  solution or the starter; put student code in a container or VM.
+- A local pass does not guarantee a pass on GitHub: the operating system and tool versions are yours, not the
+  runner's, and runtime settings are not applied. For `python` tests install `pytest` and `pytest-json-report` first
+  (in a virtual environment). On Windows set `PYTHONUTF8=1`, or non-ASCII output can crash it.
 
 ## Which commits grade (Submission type)
 

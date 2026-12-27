@@ -63,7 +63,7 @@ def main() -> int:
     corpus = "\n".join(pages.values())
     corpus_low = re.sub(r"\s+", " ", corpus).lower()
     wiki_flags = set(FLAG.findall(corpus))
-    own_flags = set()
+    own_flags = {"--branch", "--depth"}  # git clone, in the offline grader section
     for s in (ROOT / "scripts").glob("*.py"):
         own_flags |= set(FLAG.findall(s.read_text(encoding="utf-8", errors="replace")))
     wiki_cmds = {(m.group(1),) + tuple(m.group(2).split()) for m in CMD.finditer(corpus)}

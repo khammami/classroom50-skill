@@ -3,12 +3,14 @@
 
 Accepts a bare JSON array of tests (what the CLI --tests flag takes) or the full envelope
 {"schema": "classroom50/tests/v1", "tests": [...], "defaults": {...}}.
-It does not run the tests: the grader does that in GitHub Actions.
+It does not run the tests: the grader does that in GitHub Actions (references/autograding.md shows how to
+try them offline).
 
 Usage:   python3 lint_tests.py FILE|-  [--quiet]
 Exit:    0 no errors (warnings possible) | 1 errors | 2 unreadable or not JSON
 Rules mirror schemas/tests-v1.schema.json of github.com/foundation50/classroom50 (checked against the
 bundled snapshot), plus the two rules the schema cannot express: names are unique and at most 100 UTF-8 bytes.
+Where the released CLI accepts something the schema would not (an optional field that is null or ""), this warns instead of failing.
 """
 from __future__ import annotations
 
@@ -23,10 +25,21 @@ DETAILS = ("full", "actual-only", "none")
 KEYS = {"name", "type", "setup", "run", "input", "input-file", "expected", "expected-file", "comparison",
         "timeout", "exit-code", "points", "failure-details", "show-output", "show-command"}
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+# Optional fields the CLI reads as "not set" when they are null (and, for text fields, "").
+TEXT_OPTIONAL = {"setup", "input", "input-file", "expected", "expected-file", "comparison", "failure-details"}
+OPTIONAL = TEXT_OPTIONAL | {"timeout", "exit-code", "points", "show-output", "show-command"}
 
 
 def is_int(v) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
+
+
+def drop_unset(obj, where, warnings):
+    unset = sorted(k for k, v in obj.items() if k in OPTIONAL and (v is None or (v == "" and k in TEXT_OPTIONAL)))
+    for k in unset:
+        warnings.append("%s: %s is %s: the CLI treats it as not set, so leave the key out"
+                        % (where, k, "null" if obj[k] is None else "empty"))
+    return {k: v for k, v in obj.items() if k not in unset}
 
 
 def lint_test(i, t, errors, warnings):
@@ -34,6 +47,7 @@ def lint_test(i, t, errors, warnings):
     if not isinstance(t, dict):
         errors.append("%s: must be an object" % where)
         return
+    t = drop_unset(t, where, warnings)
     name = t.get("name")
     label = '%s "%s"' % (where, name) if isinstance(name, str) else where
 
@@ -131,6 +145,7 @@ def lint(doc):
             if not isinstance(d, dict):
                 errors.append("defaults must be an object")
             else:
+                d = drop_unset(d, "defaults", warnings)
                 for k in sorted(set(d) - {"failure-details", "show-output", "show-command"}):
                     errors.append("defaults: unknown key %r" % k)
                 if "failure-details" in d and d["failure-details"] not in DETAILS:
@@ -158,17 +173,35 @@ def lint(doc):
             errors.append('duplicate name "%s" at tests[%s]' % (n, ", ".join(map(str, idx))))
     if tests and total == 0:
         warnings.append("no test carries points: nothing would be scored")
+    if not tests and not errors:
+        warnings.append("empty list: the assignment would have no declarative tests")
     return errors, warnings, len(tests), total
 
 
+def read_text(source: str) -> str:
+    """Read the file the way the CLI will: UTF-8, no byte order mark."""
+    if source == "-":
+        raw = sys.stdin.buffer.read()
+    else:
+        with open(source, "rb") as fh:
+            raw = fh.read()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        raise ValueError("the file is UTF-16 (the Windows PowerShell 5 default); save it as UTF-8")
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raise ValueError("the file starts with a byte order mark, which the CLI rejects; save it as UTF-8 without BOM")
+    return raw.decode("utf-8")
+
+
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")  # test names a Windows code page cannot print
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file", help="tests file, or - for standard input")
     ap.add_argument("--quiet", action="store_true", help="print problems only")
     args = ap.parse_args()
     try:
-        raw = sys.stdin.read() if args.file == "-" else open(args.file, encoding="utf-8").read()
-        doc = json.loads(raw)
+        doc = json.loads(read_text(args.file))
     except (OSError, ValueError) as exc:
         print("cannot read %s as JSON: %s" % (args.file, exc))
         return 2
