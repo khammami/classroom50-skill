@@ -72,7 +72,7 @@ def list_refs(url: str, timeout: int, patterns: list):
         env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
         try:
             out = subprocess.run(["git", "ls-remote", url, *patterns], capture_output=True, text=True,
-                                 timeout=timeout, env=env, check=True).stdout
+                                 encoding="utf-8", errors="replace", timeout=timeout, env=env, check=True).stdout
             refs = {}
             for line in out.splitlines():
                 sha, _, ref = line.partition("\t")
@@ -169,7 +169,12 @@ def main() -> int:
             "latest": latest, "newer": newer, "exit": code}, indent=2))
         return code
 
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")  # consoles that cannot print every character
     s = SNAPSHOT
+    verdict = f"VERDICT (exit {code}):"
+    fetch = f'"{sys.executable}" "{Path(__file__).resolve().with_name("fetch_wiki.py")}"'
     print(f"Bundled snapshot : wiki {s['wiki_commit'][:7]} ({s['wiki_commit_date']}, synced from "
           f"{s['wiki_synced_from']}), CLI {s['cli_version']}, web app {s['web_version']}")
     if wiki_head:
@@ -191,25 +196,26 @@ def main() -> int:
             print(f"{label:<17}: {v} -> same as the snapshot")
     print()
     if not reached_any:
-        print("VERDICT: could not reach GitHub. Answer from the bundled snapshot, say it may be outdated, and ask the")
+        print(f"{verdict} could not reach GitHub. Answer from the bundled snapshot, say it may be outdated, and ask the")
         print("         user to paste the wiki page or the `gh teacher --help` output if the answer is version-sensitive.")
     elif wiki_moved:
-        print("VERDICT: the live wiki is ahead of the bundled copy.")
-        print("  -> run: python3 scripts/fetch_wiki.py --diff --show   (changed pages), answer from the fresh text,")
+        print(f"{verdict} the live wiki is ahead of the bundled copy.")
+        print(f"  -> run: {fetch} --diff --show")
+        print("     (changed pages), answer from the fresh text,")
         print("     and tell the user which statements come from the live wiki and which from the snapshot.")
         if newer:
             print("  -> a newer release also exists: open the release page(s) above before answering about new flags.")
     elif newer:
-        print("VERDICT: a newer release exists but the wiki is unchanged. The bundled wiki is still the latest")
+        print(f"{verdict} a newer release exists but the wiki is unchanged. The bundled wiki is still the latest")
         print("         documentation; say that the release may add or change behaviour and open the release page(s)")
         print("         above before answering about new flags or screens.")
     elif code == 0:
-        print("VERDICT: the bundled snapshot is current for this check; the bundled wiki pages can be trusted.")
+        print(f"{verdict} the bundled snapshot is current for this check; the bundled wiki pages can be trusted.")
     elif wiki_reached:
-        print("VERDICT: the wiki matches, but the latest CLI/web releases could NOT all be checked, so a newer release")
+        print(f"{verdict} the wiki matches, but the latest CLI/web releases could NOT all be checked, so a newer release")
         print("         may exist. Say so, or ask the user for `gh extension list` output.")
     else:
-        print("VERDICT: no newer release found, but the live wiki could NOT be checked, so pages may be newer than the")
+        print(f"{verdict} no newer release found, but the live wiki could NOT be checked, so pages may be newer than the")
         print("         bundled copy. Prefer a live page when you can fetch one, and say which source you used.")
     return code
 

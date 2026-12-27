@@ -83,7 +83,7 @@ Advanced settings of this section:
 | **Grading** | **Not graded** (default), **Manual (enter scores by hand)** (**Max points**, 100 default), **Autograded** |
 | **Built-in autograder** | **Use the built-in autograder** (preselected) or **Do not use the built-in autograder** |
 
-**Autograding tests** (built-in autograder on; click heading to expand, **Add test**). Per test: **Test name**, **Test type** (**Input/Output**, **Run command**, **Python (pytest)**), **Setup command**, **Run command** (uploaded files in `$CLASSROOM50_BUNDLE_DIR`), **Timeout (seconds)** (0 = 10 s), **Points**, **Report options**: **Failure details shown to students** (**Full: diff or expected and actual output** / **Student output only (never the expected output)** / **Failure type only (no output)**), **Output when passing** (**Include output** / **Discard output**), **Command lines** (**Show commands** / **Hide commands**). Input/Output adds **Input (stdin)**, **Expected output**, **Comparison** (**Included**, **Exact**, **Regex**). Run command adds **Required exit code** (empty = 0). pytest: no extra fields. **Report defaults**: **Default failure details**, **Include passing test output**, **Show command lines**. **Upload test files** -> **Open upload page** (saved assignment). (`Web-Teacher-Guide#autograding-tests`)
+**Autograding tests** (built-in autograder on; click heading to expand, **Add test**). Per test: **Test name**, **Test type** (**Input/Output**, **Run command**, **Python (pytest)**), **Setup command**, **Run command** (uploaded files in `$CLASSROOM50_BUNDLE_DIR`), **Timeout (seconds)** (0 = 10 s), **Points**, **Report options**: **Failure details shown to students** (**Full: input, then diff or expected and actual output** / **Student output only (never the expected output)** / **Failure type only (no output)**), **Output when passing** (**Include output** / **Discard output**), **Command lines** (**Show commands** / **Hide commands**). Input/Output adds **Input (stdin)**, **Expected output**, **Comparison** (**Included**, **Exact**, **Regex**). Run command adds **Required exit code** (empty = 0). pytest: no extra fields. **Report defaults**: **Default failure details**, **Include passing test output**, **Show command lines**. **Upload test files** -> **Open upload page** (saved assignment). (`Web-Teacher-Guide#autograding-tests`)
 
 **Advanced settings** (autograder, collapsed; blank = defaults) (`Web-Teacher-Guide#advanced-settings`)
 
@@ -147,7 +147,6 @@ Org sidebar **Members** (owners). Columns **Name**, **Username**, **Classrooms**
 
 | Item | Does |
 |---|---|
-| **Metrics** | **Submitted**, **Classroom average**, **Passing**, **Accepted**; empty-repository assignments only |
 | **Open all feedback PRs** (owners) | PR on every repo lacking one, one at a time from the browser |
 | **Collect now** | this assignment |
 | **Regrade all** | re-run autograder on each submitted repo's latest commit; times unchanged |
@@ -165,6 +164,9 @@ Org sidebar **Members** (owners). Columns **Name**, **Username**, **Classrooms**
 | **Download groups (CSV)** | group/team assignments |
 | **Download all submissions** | zip, built in browser; button **Clone all submissions with the CLI** |
 | **Delete assignment** | type slug |
+
+The wiki also lists a Metrics item (summary statistics); the released 1.60.1 web app has none, so do not send users
+to look for it.
 
 Row manage dialog (page names only): **Review**, flip one repo's visibility, per-repo **Enable GitHub Pages**, update workflow/triggers, pause. Full list not on page (verify).
 **Download groups (CSV)** columns: `group`, `group_name`, `team_slug`, `repo`, `username`, `first_name`, `last_name`, `email`, `section`, `github_id`, `role`, `in_roster`, `note`; live membership. (`Web-Teacher-Guide#download-groups`)

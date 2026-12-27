@@ -41,7 +41,8 @@ def read_dir(d: Path) -> dict:
 
 def git(args, cwd=None, timeout=120):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
-    return subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=timeout)
 
 
 def http_text(url: str, timeout: int = 20):
